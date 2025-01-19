@@ -65,8 +65,8 @@ void send_response(int client_socket, int status, const char *status_text, const
 void send_error_response(int client_socket, int status, const char *status_text, const char *message) {
     char body[1024];
     snprintf(body, sizeof(body),
-             "<html><head><title>%d %s</title></head>"
-             "<body><h1>%d %s</h1><p>%s</p></body></html>",
+             "<html>\n<head>\n<title>%d %s</title>\n</head>\n"
+             "<body>\n<h1>%d %s</h1>\n<p>%s</p>\n</body>\n</html>\n",
              status, status_text,
              status, status_text, message);
 
@@ -126,7 +126,7 @@ void client_request(void* client_socket) {
     char buffer[4096];
     char method[16], path[1024], protocol[16];
 
-    ssize_t bytes_read = recv(cl_socket, buffer, sizeof(buffer) - 1, 0);
+    ssize_t bytes_read = read(cl_socket, buffer, sizeof(buffer) - 1);
     if (bytes_read <= 0) {
         perror("Error reading request");
         close(cl_socket);
@@ -230,7 +230,7 @@ int serve_file(const char* path, char* response, size_t response_size) {
 }
 
 int list_directory(const char* path, char* response, size_t response_size) {
-    DIR* dir = opendir("path");
+    DIR* dir = opendir(path);
     if (!dir) {
         return 500;
     }
