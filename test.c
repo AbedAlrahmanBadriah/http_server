@@ -84,8 +84,8 @@ void send_response(int client_fd, int status, const char* phrase) {
 }
 
 
-void client_request(void* arg){
-    int client_sock = (int)(intptr_t)arg;
+void process_http_requests(void* arg){
+    int client_sock = (int)(intptr_t)client_socket;
 
     char buffer[4096];
     ssize_t bytesToRead = read(client_sock, buffer, sizeof(buffer) -1);
@@ -157,7 +157,7 @@ int main(int argc, char* argv[]){
             continue;
         }
 
-        dispatch(thPool, (void*)client_request, (void*)(intptr_t)client_sock);
+        dispatch(thPool, (void *) process_http_requests, (void*)(intptr_t)client_sock);
 
         requests++;
 
